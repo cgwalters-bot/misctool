@@ -203,17 +203,18 @@ Each subcommand lives in its own module and must have help and tests; see
 ## Automation and releases
 
 CI uses the shared workflow lint and read-only review policy. The review
-workflow loads `workflow/review.toml`, `workflow/review-command.toml` and
-`workflow/review.md` from the base branch, never privileged PR code. Real review
-submission stays off unless maintainers set `AGENT_REAL_REVIEWS=true` and
-configure the shared wrapper's repository variables. A review mints a one-hour
-tailnet key before it waits for a runner or an earlier review of the same pull
-request; if it fails after a long queue, let the queue clear and
-re-run all jobs, or comment `/review` again, since re-running only the failed
-job reuses the expired key. Configure branch rules
-to require CI and review approval with stale approvals dismissed; workflow
-files alone cannot enable that gate. Setting up the new privileged trigger
-may require an owner to bypass the ruleset.
+wrapper loads the pinned shared review task from tracker, then appends this
+repository's additions in `workflow/review.md` from the base branch. It also
+loads `workflow/review.toml` and `workflow/review-command.toml` from the base
+branch, not the pull request. Real review submission stays off unless
+maintainers set `AGENT_REAL_REVIEWS=true` and configure the shared wrapper's
+repository variables. A review mints a one-hour tailnet key before it waits
+for a runner or an earlier review of the same pull request; if it fails
+after a long queue, let the queue clear and re-run all jobs, or comment
+`/review` again, since re-running only the failed job reuses the expired key.
+Configure branch rules to require CI and review approval with stale approvals
+dismissed; workflow files alone cannot enable that gate. Setting up the new
+privileged trigger may require an owner to bypass the ruleset.
 
 Push a `vVERSION` tag matching Cargo.toml to build a static
 `x86_64-unknown-linux-musl` binary, attach it to a release, and attest its
